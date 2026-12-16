@@ -78,6 +78,12 @@
   .wk-chk{color:var(--lime); font-weight:800;}
   .wk-done .wk-nome,.wk-done .wk-hora{opacity:0.5;}
   .wk-done .wk-nome{text-decoration:line-through;}
+  .wk-cancel .wk-hora,.wk-cancel .wk-nome{opacity:0.6; text-decoration:line-through;}
+  .wk-cancel .badge,.wk-cancel .wk-motivo{text-decoration:none;}
+  .wk-motivo{font-size:11px; color:var(--muted); font-weight:400; text-decoration:none;}
+  .wk-sessao .badge{flex:0 0 auto;}
+  .wk-card.wk-alt-remarc{border-left:3px solid #FFC13D;}
+  .wk-card.wk-alt-cancel{border-left:3px solid var(--coral);}
   .wk-hoje{border-color:var(--lime-dim); box-shadow:0 0 0 1px var(--lime-dim);}
   .wk-passado{opacity:0.72;}
   .card-actions a.btn-ghost{display:flex; align-items:center; justify-content:center; text-decoration:none;}
@@ -586,6 +592,7 @@ function sessoesDoDia(date){
       if(exc){
         if(exc.cancelada){
           item.cancelada = true;
+          item.motivo = exc.motivo||null;
         } else if(exc.novaData && exc.novaData !== dataStr){
           // foi movida pra outro dia — não acontece aqui; mostramos riscada como aviso do desvio
           item.movida = true;
@@ -915,21 +922,44 @@ function render(){
       const ehHoje = dt.getTime()===hojeZero.getTime();
       const lista = sessoesDoDia(dt);
       const ativas = lista.filter(s=>!s.cancelada && !s.movida);
-      const dadas = ativas.filter(s=>isRealizada(s.aluno.id, dstr)).length;
+      const dadas = ativas.filter(s=>isRealizada(s.aluno.id, s.vindaDeOutroDia ? s.origData : dstr)).length;
       let conteudo;
-      if(!ativas.length){
+      const fmtDM = iso=>{ const [yy,mm,dd]=iso.split('-'); return `${dd}/${mm}`; };
+      if(!lista.length){
         conteudo = '<div class="aluno-meta">— sem aulas —</div>';
       } else {
-        conteudo = ativas.map(s=>{
-          const dada = isRealizada(s.aluno.id, dstr);
+        conteudo = lista.map(s=>{
+          const motivo = s.motivo ? `<div class="wk-motivo">Motivo: ${s.motivo}</div>` : '';
+          if(s.cancelada){
+            return `<div class="wk-sessao wk-cancel">
+              <span class="wk-hora">${s.horarioOriginal}</span>
+              <span class="wk-nome">${s.aluno.nome}${motivo}</span>
+              <span class="badge cancel">Cancelada</span>
+            </div>`;
+          }
+          if(s.movida){
+            return `<div class="wk-sessao wk-cancel">
+              <span class="wk-hora">${s.horarioOriginal}</span>
+              <span class="wk-nome">${s.aluno.nome}${motivo}</span>
+              <span class="badge remarc">Movida p/ ${s.novaDataLabel}</span>
+            </div>`;
+          }
+          const dada = isRealizada(s.aluno.id, s.vindaDeOutroDia ? s.origData : dstr);
+          let badge = '';
+          if(s.vindaDeOutroDia) badge = `<span class="badge remarc">Veio de ${fmtDM(s.origData)}</span>`;
+          else if(s.remarcada) badge = `<span class="badge remarc">Remarcada · era ${s.horarioOriginal}</span>`;
           return `<div class="wk-sessao ${dada?'wk-done':''}">
             <span class="wk-hora">${s.horario}</span>
-            <span class="wk-nome">${s.aluno.nome}</span>
+            <span class="wk-nome">${s.aluno.nome}${motivo}</span>
+            ${badge}
             ${dada?'<span class="wk-chk">✓</span>':''}
           </div>`;
         }).join('');
       }
-      html += `<div class="card wk-card ${ehHoje?'wk-hoje':''} ${passado?'wk-passado':''}" data-offset="${offset}">
+      const temCancel = lista.some(s=>s.cancelada || s.movida);
+      const temRemarc = lista.some(s=>s.remarcada);
+      const altCls = temCancel ? 'wk-alt-cancel' : (temRemarc ? 'wk-alt-remarc' : '');
+      html += `<div class="card wk-card ${ehHoje?'wk-hoje':''} ${passado?'wk-passado':''} ${altCls}" data-offset="${offset}">
         <div class="row" style="margin-bottom:8px;">
           <div class="aluno-nome" style="font-size:15px;">${d} <span style="font-size:11px; color:var(--muted); font-weight:500;">${dt.getDate()}/${String(dt.getMonth()+1).padStart(2,'0')}</span>${ehHoje?' <span style="font-size:11px; color:var(--lime);">• hoje</span>':''}</div>
           ${ativas.length?`<span class="badge ${dadas===ativas.length?'ok':'warn'}">${dadas}/${ativas.length}</span>`:''}
@@ -1014,7 +1044,7 @@ function render(){
 
     // agrega por aluno: só aulas realmente dadas (marcadas como "Aula dada") contam no relatório
     const porAluno = new Map();
-    alunos.forEach(a=>porAluno.set(a.id,{aluno:a, dadas:0, previstas:0, recebido:0, pendente:0}));
+    alunos.forEach(a=>porAluno.set(a.id,{aluno:a, dadas:0, previstas:0, recebido:0, pendente:0, canceladas:0, remarcadas:0}));
     for(let d=new Date(primeiro); d<=ultimoDia; d.setDate(d.getDate()+1)){
       if(d > hojeZero) break;
       const dstr = dataISO(d);
@@ -1024,6 +1054,19 @@ function render(){
         if(!st) return;
         st.previstas++;
         if(isRealizada(s.aluno.id, dstr)) st.dadas++;
+      });
+    }
+    // cancelamentos e remarcações do mês inteiro (inclui dias futuros já registrados)
+    const alteracoes = [];
+    for(let d=new Date(primeiro); d<=ultimoDia; d.setDate(d.getDate()+1)){
+      sessoesDoDia(d).forEach(s=>{
+        const st = porAluno.get(s.aluno.id);
+        if(!st) return;
+        let tipo=null, detalhe='';
+        if(s.cancelada){ tipo='cancel'; st.canceladas++; detalhe='Cancelou a aula das '+s.horarioOriginal; }
+        else if(s.movida){ tipo='remarc'; st.remarcadas++; detalhe=`Remarcou p/ ${s.novaDataLabel}`; }
+        else if(s.remarcada && !s.vindaDeOutroDia){ tipo='remarc'; st.remarcadas++; detalhe=`Remarcou ${s.horarioOriginal} → ${s.horario}`; }
+        if(tipo) alteracoes.push({data:new Date(d), aluno:s.aluno.nome, tipo, detalhe, motivo:s.motivo});
       });
     }
     // valores: pagamento entra no mês do relatório pela data de VENCIMENTO registrada no histórico
@@ -1044,7 +1087,7 @@ function render(){
       }
     });
 
-    const lista = [...porAluno.values()].filter(st=>st.previstas>0 || st.recebido>0 || st.pendente>0);
+    const lista = [...porAluno.values()].filter(st=>st.previstas>0 || st.recebido>0 || st.pendente>0 || st.canceladas>0 || st.remarcadas>0);
     const mesLabel = base.toLocaleDateString('pt-BR',{month:'long', year:'numeric'});
     const totDadas = lista.reduce((s,st)=>s+st.dadas,0);
     const totRec = lista.reduce((s,st)=>s+st.recebido,0);
@@ -1069,7 +1112,7 @@ function render(){
             const pct = st.previstas ? Math.round(st.dadas/st.previstas*100) : null;
             return `<tr>
               <td><div class="st-name">${st.aluno.nome}</div>
-                  <div class="st-sub">${st.dadas} aulas${pct!==null?' de '+st.previstas+' previstas':''}${pct===100?' · 100%':''}</div></td>
+                  <div class="st-sub">${st.dadas} aulas${pct!==null?' de '+st.previstas+' previstas':''}${pct===100?' · 100%':''}${st.canceladas?` · <span style="color:var(--coral);">${st.canceladas} cancel.</span>`:''}${st.remarcadas?` · <span style="color:#FFC13D;">${st.remarcadas} remarc.</span>`:''}</div></td>
               <td class="num">${st.dadas}</td>
               <td class="num rec">${st.recebido>0?fmtBRL(st.recebido):'—'}</td>
               <td class="num ${st.pendente>0?'pend':''}">${st.pendente>0?fmtBRL(st.pendente):'—'}</td>
@@ -1083,6 +1126,17 @@ function render(){
           </tr>
           </tbody>
         </table>
+      </div>`;
+    }
+    if(alteracoes.length){
+      html += `<div class="card" style="padding:12px 14px;">
+        <div class="aluno-meta" style="margin-bottom:4px;">🔁 Cancelamentos e remarcações · ${alteracoes.length}</div>
+        ${alteracoes.map(x=>`<div class="lemb-row" style="align-items:flex-start;">
+          <span class="h" style="min-width:56px;">${DIAS[x.data.getDay()].slice(0,3)} ${String(x.data.getDate()).padStart(2,'0')}/${String(x.data.getMonth()+1).padStart(2,'0')}</span>
+          <div style="flex:1; min-width:0;"><div class="lemb-nome">${x.aluno}</div>
+            <div class="aluno-meta" style="margin-top:2px;">${x.detalhe}${x.motivo?' · '+x.motivo:''}</div></div>
+          <span class="badge ${x.tipo==='cancel'?'cancel':'remarc'}">${x.tipo==='cancel'?'Cancelada':'Remarcada'}</span>
+        </div>`).join('')}
       </div>`;
     }
     main.innerHTML = html;
