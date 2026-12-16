@@ -40,21 +40,6 @@
   header h1{font-size:34px; margin:0; line-height:1;}
   header h1 span{color:var(--lime);}
 
-  /* TRACK / TIMELINE (signature element) */
-  .track-wrap{margin:18px 20px 8px; background:var(--surface); border-radius:var(--radius); padding:16px;}
-  .track-title{font-size:13px; color:var(--muted); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;}
-  .track-nav{display:flex; gap:6px;}
-  .track-title button, .track-nav button{background:none; border:1px solid var(--line); color:var(--text); border-radius:8px;
-    padding:4px 10px; font-size:12px; font-family:inherit;}
-  .track-nav button#todayDayBtn{color:var(--muted);}
-  .track{position:relative; display:flex; align-items:stretch; gap:0; overflow-x:auto; padding-bottom:6px;}
-  .seg{flex:0 0 auto; min-width:76px; padding:10px 8px; border-radius:10px; margin-right:6px; position:relative;}
-  .seg.aula{background:rgba(201,255,61,0.12); border:1px solid var(--lime-dim);}
-  .seg.aula.remarcada{background:rgba(255,193,61,0.14); border:1px solid #FFC13D;}
-  .seg.deslocamento{background:transparent; border:1px dashed var(--line); display:flex; align-items:center; justify-content:center; min-width:44px;}
-  .seg.deslocamento .t{font-size:11px; color:var(--muted); writing-mode:horizontal-tb;}
-  .seg .name{font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:90px;}
-  .seg .time{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums;}
   .empty-track{font-size:13px; color:var(--muted); padding:20px 0; text-align:center;}
 
   /* TABS CONTENT */
@@ -84,6 +69,41 @@
   .tachado{text-decoration:line-through; opacity:0.6;}
   .card.inativo{opacity:0.7; border-style:dashed;}
   .badge.inativo{background:var(--surface-2); color:var(--muted);}
+
+  /* SEMANA */
+  .wk-card .wk-sessao{display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:13.5px;}
+  .wk-card .wk-sessao:last-child{border-bottom:none;}
+  .wk-hora{font-variant-numeric:tabular-nums; color:var(--muted); min-width:48px;}
+  .wk-nome{flex:1; font-weight:600;}
+  .wk-chk{color:var(--lime); font-weight:800;}
+  .wk-done .wk-nome,.wk-done .wk-hora{opacity:0.5;}
+  .wk-done .wk-nome{text-decoration:line-through;}
+  .wk-hoje{border-color:var(--lime-dim); box-shadow:0 0 0 1px var(--lime-dim);}
+  .wk-passado{opacity:0.72;}
+  .card-actions a.btn-ghost{display:flex; align-items:center; justify-content:center; text-decoration:none;}
+
+  /* LEMBRETES */
+  .lemb-row{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px;}
+  .lemb-row:last-child{border-bottom:none;}
+  .lemb-row .h{font-variant-numeric:tabular-nums; color:var(--muted); min-width:48px;}
+  .lemb-nome{flex:1; font-weight:600;}
+  .btn-lembrete{color:var(--lime); flex:0 0 auto !important; min-width:0 !important; padding:8px 14px !important;}
+
+  /* RELATORIO */
+  .rep-head{display:flex; justify-content:space-between; align-items:center; background:var(--surface); border-radius:var(--radius); padding:12px 16px; margin-bottom:14px;}
+  .rep-head .mes{font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:0.5px; text-transform:capitalize;}
+  .rep-head .nav{display:flex; gap:6px;}
+  .rep-head button{background:none; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:4px 12px; font-size:14px; font-family:inherit;}
+  .rep-head button:disabled{opacity:0.35;}
+  table.rep{width:100%; border-collapse:collapse; font-size:13px;}
+  .rep th{color:var(--muted); text-transform:uppercase; font-size:10.5px; letter-spacing:1px; text-align:left; padding:8px 6px; border-bottom:1px solid var(--line);}
+  .rep td{padding:11px 6px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; vertical-align:middle;}
+  .rep td.num,.rep th.num{text-align:right;}
+  .rep .st-name{font-weight:600;}
+  .rep .st-sub{font-size:11px; color:var(--muted);}
+  .rep tr.total td{font-weight:800; color:var(--lime); border-bottom:none; padding-top:14px;}
+  .rep .pend{color:var(--coral);}
+  .rep .rec{color:var(--lime);}
   .btn-reativar{background:rgba(201,255,61,0.18) !important; color:var(--lime) !important;}
   .card-actions{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
   .card-actions button{flex:1; min-width:110px; padding:9px; border-radius:9px; border:none; font-family:inherit;
@@ -164,20 +184,8 @@
     <h1 class="display" id="tabHeading">Agenda<span>.</span></h1>
   </header>
 
-  <div class="track-wrap">
-    <div class="track-title">
-      <span id="trackDayLabel">Trilha do dia</span>
-      <div class="track-nav">
-        <button id="prevDayBtn" title="Dia anterior">←</button>
-        <button id="todayDayBtn" title="Voltar para hoje">Hoje</button>
-        <button id="nextDayBtn" title="Próximo dia">→</button>
-      </div>
-    </div>
-    <div class="track" id="trackEl"><div class="empty-track">Cadastre um aluno para ver a trilha do dia.</div></div>
-  </div>
-
   <div class="setup-banner" id="setupBanner" style="display:none;">
-    ⚙️ <b>Configuração pendente:</b> cole sua config do Firebase no topo do arquivo (procure por <code>FIREBASE_CONFIG</code>) para os dados salvarem de verdade. Por enquanto está tudo rodando só nesta sessão.
+    💾 <b>Sem Firebase configurado:</b> os dados estão sendo salvos no armazenamento local deste navegador (<code>localStorage</code>) e sobrevivem ao F5. Cole sua config do Firebase no topo do arquivo (procure por <code>FIREBASE_CONFIG</code>) para sincronizar entre aparelhos.
   </div>
 
   <main id="mainArea"></main>
@@ -192,10 +200,12 @@
 <nav class="tabbar">
   <div class="tabwrap">
     <button class="tab-btn active" data-tab="agenda"><span class="ic"><img src="agenda.png" alt="Agenda"></span>Agenda</button>
+    <button class="tab-btn" data-tab="semana"><span class="ic">📅</span>Semana</button>
     <button class="tab-btn" data-tab="consulta"><span class="ic"><img src="consulta.png" alt="Consulta"></span>Consulta</button>
     <button class="tab-btn" data-tab="horarios"><span class="ic"><img src="vagas.png" alt="Vagas"></span>Vagas</button>
     <button class="tab-btn" data-tab="alunos"><span class="ic"><img src="alunos.png" alt="Alunos"></span>Alunos</button>
     <button class="tab-btn" data-tab="pagamentos"><span class="ic"><img src="pagamentos.png" alt="Pagamentos"></span>Pagamentos</button>
+    <button class="tab-btn" data-tab="relatorio"><span class="ic">📊</span>Relatório</button>
   </div>
 </nav>
 
@@ -229,17 +239,37 @@ document.getElementById('setupBanner').style.display = usingFirebase ? 'none' : 
 const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 let alunos = []; // {id, nome, endereco, lat, lng, aulas:[{dia(0-6), horario('HH:MM'), duracaoMin}], valor, diaVencimento, ultimoPagamento, pagoAte, ativo, historicoPagamentos}
 let excecoes = []; // alterações pontuais: {id, alunoId, data:'YYYY-MM-DD', novoHorario:'HH:MM'|null, cancelada:bool, motivo}
-let realizadas = []; // aulas marcadas como dadas: {id, alunoId, data:'YYYY-MM-DD'}
+let realizadas = []; // aulas marcadas como dadas: {id, alunoId, data:'YYYY-MM-DD', nota:'observações/progresso'}
 let currentTab = 'agenda';
 let trackDayOffset = 0; // 0 = hoje — controla a data exibida tanto na trilha quanto na lista da Agenda
+let reportOffset = 0; // 0 = mês atual — navegação do relatório mensal
+let lembretes = {}; // {"alunoId|AAAA-MM-DD": timestamp} — lembretes de aula já enviados (só localStorage)
+const fmtBRL = v => Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
 const uid = () => Math.random().toString(36).slice(2,10);
 
 /* ======================= PERSISTENCE ======================= */
+// Sem Firebase, persiste tudo no localStorage do navegador (sobrevive ao F5).
+const LS_KEY = 'pt_agenda_dados_v1';
+function persistLocal(){
+  if(usingFirebase) return;
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({alunos, excecoes, realizadas, lembretes}));
+  }catch(e){ console.warn('Não consegui salvar no localStorage.', e); }
+}
+function carregarLocal(){
+  try{
+    const d = JSON.parse(localStorage.getItem(LS_KEY)||'null');
+    if(d && Array.isArray(d.alunos)){ alunos = d.alunos; excecoes = d.excecoes||[]; realizadas = d.realizadas||[]; lembretes = d.lembretes||{}; }
+  }catch(e){}
+}
 async function loadAlunos(){
   if(usingFirebase){
     const snap = await db.collection('alunos').get();
     alunos = snap.docs.map(d => ({...d.data(), id:d.id}));
+  } else {
+    carregarLocal();
+    if(!alunos.length){ seedDemo(); persistLocal(); }
   }
   await loadExcecoes();
   await loadRealizadas();
@@ -260,13 +290,39 @@ async function loadRealizadas(){
 function isRealizada(alunoId, dataStr){
   return realizadas.some(r=>r.alunoId===alunoId && r.data===dataStr);
 }
-async function toggleRealizada(alunoId, dataStr){
+/* ======================= DEMO (só roda sem Firebase e sem dados) ======================= */
+function seedDemo(){
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const y = hoje.getFullYear(), m = hoje.getMonth();
+  const iso = d => dataISO(d);
+  const mk = (nome,endereco,aulas,valor,diaVenc,tel,email) => ({id:uid(), nome, endereco, aulas, valor, diaVencimento:diaVenc, ativo:true, telefone:tel, email});
+  const ana   = mk('Ana Souza','Rua das Acácias, 120 — Centro',[{dia:1,horario:'07:00',duracaoMin:60},{dia:4,horario:'07:00',duracaoMin:60}],480,10,'11987650001','ana.souza@email.com');
+  const bruno = mk('Bruno Lima','Av. Paulista, 900 — Consolação',[{dia:2,horario:'18:30',duracaoMin:60}],300,5,'11987650002','bruno.lima@email.com');
+  const carla = mk('Carla Dias','Rua Verbo Divino, 55 — Chácara Sto. Antônio',[{dia:3,horario:'06:00',duracaoMin:60},{dia:5,horario:'19:00',duracaoMin:60}],520,15,'11987650003','carla.dias@email.com');
+  alunos = [ana, bruno, carla];
+  // Pagamentos já registrados neste mês (Ana e Carla pagos; Bruno pendente)
+  const pago = (a, dia, diaVenc)=>{
+    const pagoEm = iso(new Date(y,m,dia)), venc = iso(new Date(y,m,diaVenc));
+    a.historicoPagamentos = [{pagoEm, venc, anterior:{pagoAte:null, ultimoPagamento:null}}];
+    a.ultimoPagamento = pagoEm; a.pagoAte = venc;
+  };
+  pago(ana, 5, 10); pago(carla, 8, 15);
+  // Aulas dadas: cada ocorrência das aulas fixas do mês, do dia 1 até hoje
+  for(let d=new Date(y,m,1); d<=hoje; d.setDate(d.getDate()+1)){
+    [ana,bruno,carla].forEach(a=>getAulas(a).forEach(aul=>{
+      if(aul.dia===d.getDay()) realizadas.push({id:uid(), alunoId:a.id, data:iso(d), nota:null});
+    }));
+  }
+  // demonstra o rastreio de lembrete: a aula de hoje da Carla já consta como avisada
+  lembretes[carla.id+'|'+iso(hoje)] = new Date().toISOString();
+}
+async function toggleRealizada(alunoId, dataStr, nota){
   const existente = realizadas.find(r=>r.alunoId===alunoId && r.data===dataStr);
   if(existente){
     if(usingFirebase) await db.collection('realizadas').doc(existente.id).delete();
     realizadas = realizadas.filter(r=>r.id!==existente.id);
   } else {
-    const novo = {alunoId, data:dataStr};
+    const novo = {alunoId, data:dataStr, nota:nota||null};
     if(usingFirebase){
       const ref = await db.collection('realizadas').add(novo);
       novo.id = ref.id;
@@ -275,6 +331,7 @@ async function toggleRealizada(alunoId, dataStr){
     }
     realizadas.push(novo);
   }
+  persistLocal();
 }
 async function saveExcecao(exc){
   if(usingFirebase){
@@ -291,10 +348,12 @@ async function saveExcecao(exc){
   }
   const idx = excecoes.findIndex(e=>e.id===exc.id);
   if(idx>=0) excecoes[idx]=exc; else excecoes.push(exc);
+  persistLocal();
 }
 async function deleteExcecao(id){
   if(usingFirebase) await db.collection('excecoes').doc(id).delete();
   excecoes = excecoes.filter(e=>e.id!==id);
+  persistLocal();
 }
 async function saveAluno(aluno){
   if(usingFirebase){
@@ -311,10 +370,12 @@ async function saveAluno(aluno){
   }
   const idx = alunos.findIndex(a=>a.id===aluno.id);
   if(idx>=0) alunos[idx]=aluno; else alunos.push(aluno);
+  persistLocal();
 }
 async function deleteAluno(id){
   if(usingFirebase) await db.collection('alunos').doc(id).delete();
   alunos = alunos.filter(a=>a.id!==id);
+  persistLocal();
 }
 async function desfazerPago(aluno){
   const hist = Array.isArray(aluno.historicoPagamentos) ? [...aluno.historicoPagamentos] : [];
@@ -424,6 +485,32 @@ function horaParaMinutos(hhmm){
   const [h,m] = hhmm.split(':').map(Number);
   return h*60+m;
 }
+// Link de lembrete/cobrança pelo WhatsApp (aceita 10/11/13 dígitos; adiciona +55 se faltar)
+function waLink(telefone, texto){
+  const dig = (telefone||'').replace(/\D/g,'');
+  if(!dig) return null;
+  return `https://wa.me/${dig.length<=11?'55'+dig:dig}?text=${encodeURIComponent(texto)}`;
+}
+/* ---------- Lembretes de aula ---------- */
+const LEMBRETE_TEMPLATE_KEY = 'lembreteTemplate';
+function templateLembrete(){
+  const padrao = 'Olá {nome}! Passando para lembrar da sua aula de personal {data} às {horario}. Local: {endereco}. Até lá! 💪';
+  try{ return localStorage.getItem(LEMBRETE_TEMPLATE_KEY) || padrao; }catch(e){ return padrao; }
+}
+function msgLembrete(aluno, dataStr, horario, template){
+  const t = template || templateLembrete();
+  const data = new Date(dataStr+'T00:00:00');
+  const dataLabel = data.toLocaleDateString('pt-BR',{weekday:'long', day:'2-digit', month:'long'});
+  return t.split('{nome}').join(aluno.nome||'')
+          .split('{data}').join(dataLabel)
+          .split('{horario}').join(horario||'')
+          .split('{endereco}').join(aluno.endereco||'a combinar');
+}
+function marcarLembreteEnviado(alunoId, dataStr){
+  lembretes[alunoId+'|'+dataStr] = new Date().toISOString();
+  persistLocal();
+}
+function isLembreteEnviado(alunoId, dataStr){ return !!lembretes[alunoId+'|'+dataStr]; }
 // Máscara simples HH:MM para inputs de horário digitados (evita o seletor nativo de time)
 function aplicarMascaraHorario(el){
   el.addEventListener('input', ()=>{
@@ -572,52 +659,9 @@ function statusPagamento(aluno){
   return {label:`Vence dia ${venc.getDate()} de ${mesAbrev}`, cls:'ok'};
 }
 
-/* ======================= RENDER: TRACK ======================= */
-async function renderTrack(){
-  const d = getAgendaDate();
-  const diaSemana = d.getDay();
-  document.getElementById('trackDayLabel').textContent =
-    trackDayOffset===0 ? `Hoje · ${DIAS[diaSemana]}` : `${DIAS[diaSemana]} · ${d.toLocaleDateString('pt-BR')}`;
-
-  const lista = sessoesDoDia(d).filter(s=>!s.cancelada && !s.movida);
-  const trackEl = document.getElementById('trackEl');
-  if(!lista.length){
-    trackEl.innerHTML = '<div class="empty-track">Nenhuma aula nesse dia.</div>';
-    return;
-  }
-
-  // monta a trilha intercalando aula -> deslocamento -> aula -> ...
-  let html = '';
-  for(let i=0;i<lista.length;i++){
-    const s = lista[i];
-    const remClass = s.remarcada ? ' remarcada' : '';
-    const tagRem = s.remarcada ? ` <span style="font-size:10px;">🔁</span>` : '';
-    const tagDada = isRealizada(s.aluno.id, dataISO(d)) ? ' ✅' : '';
-    html += `<div class="seg aula${remClass}"><div class="name">${s.aluno.nome}${tagRem}${tagDada}</div><div class="time">${s.horario}–${minutosParaHora(horaParaMinutos(s.horario)+s.duracaoMin)}</div></div>`;
-    if(i < lista.length-1){
-      const prox = lista[i+1];
-      let label = '···';
-      if(s.aluno.lat && prox.aluno.lat){
-        const t = await tempoDeslocamento({lat:s.aluno.lat,lng:s.aluno.lng},{lat:prox.aluno.lat,lng:prox.aluno.lng});
-        if(t){
-          const gap = horaParaMinutos(prox.horario) - (horaParaMinutos(s.horario)+s.duracaoMin);
-          const aperta = gap < t.minutos;
-          label = `${t.minutos}min${aperta?' ⚠️':''}`;
-        }
-      }
-      html += `<div class="seg deslocamento"><span class="t">${label}</span></div>`;
-    }
-  }
-  trackEl.innerHTML = html;
-}
-document.getElementById('prevDayBtn').addEventListener('click', ()=>{ trackDayOffset--; renderTrack(); });
-document.getElementById('nextDayBtn').addEventListener('click', ()=>{ trackDayOffset++; renderTrack(); });
-document.getElementById('todayDayBtn').addEventListener('click', ()=>{ trackDayOffset=0; renderTrack(); });
-
 /* ======================= RENDER: TABS ======================= */
 function render(){
   document.getElementById('dateLabel').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long', day:'2-digit', month:'long'});
-  renderTrack();
   const main = document.getElementById('mainArea');
   const heading = document.getElementById('tabHeading');
 
@@ -674,11 +718,12 @@ function render(){
           const dada = podeMarcarDada && isRealizada(s.aluno.id, dataStrAtual);
           html += `<div class="${cardCls}"><div class="row">
             <div><div class="aluno-nome">${dada?'✅ ':''}${s.aluno.nome}</div>
-            <div class="aluno-meta">${metaHtml}</div>${s.motivo?`<div class="aluno-meta" style="opacity:.7;">Motivo: ${s.motivo}</div>`:''}</div>
+            <div class="aluno-meta">${metaHtml}</div>${s.motivo?`<div class="aluno-meta" style="opacity:.7;">Motivo: ${s.motivo}</div>`:''}${podeMarcarDada&&isLembreteEnviado(s.aluno.id,dataStrAtual)?'<div class="aluno-meta" style="color:var(--lime);">✉️ Lembrete enviado ✓</div>':''}</div>
             ${badgeHtml}
           </div>
           <div class="card-actions">
             ${podeMarcarDada?`<button type="button" class="btn-ghost btn-realizada ${dada?'on':''}" data-aluno="${s.aluno.id}" data-data="${dataStrAtual}">${dada?'✓ Aula dada':'Marcar como dada'}</button>`:''}
+            ${podeMarcarDada?`<button type="button" class="btn-ghost btn-lembrete" data-aluno="${s.aluno.id}" data-data="${dataStrAtual}" data-horario="${s.horario}">💬 ${isLembreteEnviado(s.aluno.id,dataStrAtual)?'Enviado ✓':'Avisar'}</button>`:''}
             <button type="button" class="btn-ghost btn-remarcar" data-aluno="${s.aluno.id}" data-key="${keyDate}">${alterado?'Editar alteração':'Remarcar hoje'}</button>
             ${alterado?`<button type="button" class="btn-del btn-desfazer" data-aluno="${s.aluno.id}" data-key="${keyDate}">Desfazer</button>`:''}
           </div>
@@ -693,6 +738,9 @@ function render(){
       main.querySelectorAll('.btn-remarcar').forEach(btn=>{
         btn.addEventListener('click', ()=> openRemarcar(btn.dataset.aluno, btn.dataset.key));
       });
+      main.querySelectorAll('.btn-lembrete').forEach(btn=>{
+        btn.addEventListener('click', ()=> openLembrete(btn.dataset.aluno, btn.dataset.data, btn.dataset.horario));
+      });
       main.querySelectorAll('.btn-desfazer').forEach(btn=>{
         btn.addEventListener('click', async ()=>{
           const exc = getExcecao(btn.dataset.aluno, btn.dataset.key);
@@ -703,7 +751,12 @@ function render(){
         btn.addEventListener('click', async ()=>{
           btn.disabled = true;
           try{
-            await toggleRealizada(btn.dataset.aluno, btn.dataset.data);
+            if(!btn.classList.contains('on') && confirm('Quer deixar uma observação sobre essa aula? (Cancelar = salvar sem observação)')){
+              const nota = prompt('Observações da aula (progresso, carga, dificuldade...):') || '';
+              await toggleRealizada(btn.dataset.aluno, btn.dataset.data, nota);
+            } else {
+              await toggleRealizada(btn.dataset.aluno, btn.dataset.data);
+            }
             render();
           }catch(err){
             console.error('Erro ao marcar aula como dada:', err);
@@ -830,6 +883,50 @@ function render(){
     }
   }
 
+  if(currentTab==='semana'){
+    heading.innerHTML = 'Semana<span>.</span>';
+    const agendaDate = getAgendaDate();
+    const diaSemanaAtual = agendaDate.getDay();
+    const sunday = new Date(agendaDate); sunday.setDate(agendaDate.getDate() - diaSemanaAtual);
+    const hojeZero = new Date(); hojeZero.setHours(0,0,0,0);
+    const hojeIdx = diaSemanaAtual;
+    let html = '';
+    DIAS.forEach((d, di)=>{
+      const dt = new Date(sunday); dt.setDate(sunday.getDate()+di);
+      const offset = Math.round((dt - hojeZero) / 86400000);
+      const dstr = dataISO(dt);
+      const passado = dt < hojeZero;
+      const lista = sessoesDoDia(dt);
+      const ativas = lista.filter(s=>!s.cancelada && !s.movida);
+      const dadas = ativas.filter(s=>isRealizada(s.aluno.id, dstr)).length;
+      let conteudo;
+      if(!ativas.length){
+        conteudo = '<div class="aluno-meta">— sem aulas —</div>';
+      } else {
+        conteudo = ativas.map(s=>{
+          const dada = isRealizada(s.aluno.id, dstr);
+          return `<div class="wk-sessao ${dada?'wk-done':''}">
+            <span class="wk-hora">${s.horario}</span>
+            <span class="wk-nome">${s.aluno.nome}</span>
+            ${dada?'<span class="wk-chk">✓</span>':''}
+          </div>`;
+        }).join('');
+      }
+      html += `<div class="card wk-card ${di===hojeIdx?'wk-hoje':''} ${passado?'wk-passado':''}" data-offset="${offset}">
+        <div class="row" style="margin-bottom:8px;">
+          <div class="aluno-nome" style="font-size:15px;">${d}${di===hojeIdx?' <span style="font-size:11px; color:var(--lime);">• hoje</span>':''}</div>
+          ${ativas.length?`<span class="badge ${dadas===ativas.length?'ok':'warn'}">${dadas}/${ativas.length}</span>`:''}
+        </div>
+        ${conteudo}
+      </div>`;
+    });
+    main.innerHTML = html;
+    main.querySelectorAll('.wk-card').forEach(card=>{
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', ()=>{ trackDayOffset = Number(card.dataset.offset); switchTab('agenda'); });
+    });
+  }
+
   if(currentTab==='consulta'){
     heading.innerHTML = 'Consulta<span>.</span>';
     main.innerHTML = `
@@ -857,8 +954,19 @@ function render(){
       main.innerHTML = '<div class="empty-track">Cadastre alunos para acompanhar pagamentos.</div>';
     } else {
       const ordenados = [...alunosAtivos()].sort((a,b)=>proximoVencimento(a)-proximoVencimento(b));
-      main.innerHTML = ordenados.map(a=>{
+      const totalMes = ordenados.reduce((s,a)=>s+Number(a.valor||0),0);
+      const prev = `<div class="card" style="border-color:var(--lime-dim); background:linear-gradient(180deg, rgba(201,255,61,0.06), var(--surface));">
+        <div class="row">
+          <div><div class="aluno-meta" style="margin:0;">Receita recorrente</div>
+          <div class="aluno-nome" style="font-size:22px; color:var(--lime);">R$ ${totalMes.toFixed(2)}</div></div>
+          <div style="text-align:right;"><div class="aluno-meta" style="margin:0;">Recebido no ciclo atual</div>
+          <div class="aluno-nome" style="font-size:16px;">R$ ${ordenados.filter(a=>statusPagamento(a).cls==='ok').reduce((s,a)=>s+Number(a.valor||0),0).toFixed(2)}</div></div>
+        </div>
+      </div>`;
+      main.innerHTML = prev + ordenados.map(a=>{
         const st = statusPagamento(a);
+        const msgWa = `Olá ${a.nome}! Tudo bem? Passando para lembrar da mensalidade de R$ ${Number(a.valor||0).toFixed(2)} — ${st.label.toLowerCase()}. Qualquer dúvida é só chamar! 💪`;
+        const wa = waLink(a.telefone, msgWa);
         return `<div class="card ${st.cls==='late'?'overdue':''}">
           <div class="row">
             <div><div class="aluno-nome">${a.nome}</div>
@@ -868,11 +976,100 @@ function render(){
           </div>
           <div class="card-actions">
             <button class="btn-lime" onclick="handleMarcarPago('${a.id}', this)">Marcar como pago</button>
+            ${wa?`<a class="btn-ghost btn-wa" target="_blank" rel="noopener" href="${wa}">💬 Lembrete</a>`:''}
             ${((a.historicoPagamentos||[]).length || a.ultimoPagamento) ? `<button class="btn-ghost" onclick="handleDesfazerPago('${a.id}', this)">Desfazer último pagamento</button>` : ''}
           </div>
         </div>`;
       }).join('');
     }
+  }
+  if(currentTab==='relatorio'){
+    heading.innerHTML = 'Relatório<span>.</span>';
+    const base = new Date(); base.setDate(1); base.setHours(0,0,0,0);
+    base.setMonth(base.getMonth()+reportOffset);
+    const y = base.getFullYear(), m = base.getMonth();
+    const primeiro = new Date(y,m,1);
+    const ultimoDia = new Date(y,m+1,0);
+    const hojeZero = new Date(); hojeZero.setHours(0,0,0,0);
+
+    // agrega por aluno: só aulas realmente dadas (marcadas como "Aula dada") contam no relatório
+    const porAluno = new Map();
+    alunos.forEach(a=>porAluno.set(a.id,{aluno:a, dadas:0, previstas:0, recebido:0, pendente:0}));
+    for(let d=new Date(primeiro); d<=ultimoDia; d.setDate(d.getDate()+1)){
+      if(d > hojeZero) break;
+      const dstr = dataISO(d);
+      sessoesDoDia(d).forEach(s=>{
+        if(s.cancelada || s.movida) return;
+        const st = porAluno.get(s.aluno.id);
+        if(!st) return;
+        st.previstas++;
+        if(isRealizada(s.aluno.id, dstr)) st.dadas++;
+      });
+    }
+    // valores: pagamento entra no mês do relatório pela data de VENCIMENTO registrada no histórico
+    // (sem 'venc', usa a data em que foi marcado como pago). Sem pagamento no mês e com mensalidade
+    // vencendo naquele mês -> entra como pendente.
+    alunos.forEach(a=>{
+      const st = porAluno.get(a.id);
+      let pagoNoMes = false;
+      (a.historicoPagamentos||[]).forEach(h=>{
+        const ref = h.venc || h.pagoEm;
+        if(!ref) return;
+        const dv = new Date(ref+'T00:00:00');
+        if(dv.getFullYear()===y && dv.getMonth()===m){ st.recebido += Number(a.valor||0); pagoNoMes = true; }
+      });
+      if(alunoAtivo(a) && !pagoNoMes && Number(a.valor||0) > 0){
+        const venc = proximoVencimento(a);
+        if(venc.getFullYear()===y && venc.getMonth()===m) st.pendente = Number(a.valor||0);
+      }
+    });
+
+    const lista = [...porAluno.values()].filter(st=>st.previstas>0 || st.recebido>0 || st.pendente>0);
+    const mesLabel = base.toLocaleDateString('pt-BR',{month:'long', year:'numeric'});
+    const totDadas = lista.reduce((s,st)=>s+st.dadas,0);
+    const totRec = lista.reduce((s,st)=>s+st.recebido,0);
+    const totPend = lista.reduce((s,st)=>s+st.pendente,0);
+
+    let html = `<div class="rep-head">
+      <div class="mes display">${mesLabel}</div>
+      <div class="nav">
+        <button id="repPrev" type="button" ${reportOffset<=0?'disabled':''}>←</button>
+        <button id="repNext" type="button" ${reportOffset>=0?'disabled':''}>→</button>
+      </div>
+    </div>`;
+
+    if(!lista.length){
+      html += '<div class="empty-track">Sem aulas ou pagamentos registrados neste mês.</div>';
+    } else {
+      html += `<div class="card" style="padding:6px 14px 14px;">
+        <table class="rep">
+          <thead><tr><th>Aluno</th><th class="num">Aulas dadas</th><th class="num">Recebido</th><th class="num">Pendente</th></tr></thead>
+          <tbody>
+          ${lista.map(st=>{
+            const pct = st.previstas ? Math.round(st.dadas/st.previstas*100) : null;
+            return `<tr>
+              <td><div class="st-name">${st.aluno.nome}</div>
+                  <div class="st-sub">${st.dadas} aulas${pct!==null?' de '+st.previstas+' previstas':''}${pct===100?' · 100%':''}</div></td>
+              <td class="num">${st.dadas}</td>
+              <td class="num rec">${st.recebido>0?fmtBRL(st.recebido):'—'}</td>
+              <td class="num ${st.pendente>0?'pend':''}">${st.pendente>0?fmtBRL(st.pendente):'—'}</td>
+            </tr>`;
+          }).join('')}
+          <tr class="total">
+            <td>Total</td>
+            <td class="num">${totDadas}</td>
+            <td class="num">${fmtBRL(totRec)}</td>
+            <td class="num">${fmtBRL(totPend)}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>`;
+    }
+    main.innerHTML = html;
+    const prevBtn = document.getElementById('repPrev');
+    const nextBtn = document.getElementById('repNext');
+    if(prevBtn) prevBtn.addEventListener('click', ()=>{ reportOffset--; render(); });
+    if(nextBtn) nextBtn.addEventListener('click', ()=>{ reportOffset++; render(); });
   }
 }
 
@@ -1071,13 +1268,14 @@ window.handleDesfazerPago = async (id, btn)=>{
 };
 
 /* ======================= TABS NAV ======================= */
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  currentTab = tab;
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
 document.querySelectorAll('.tab-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    currentTab = btn.dataset.tab;
-    render();
-  });
+  btn.addEventListener('click', ()=>switchTab(btn.dataset.tab));
 });
 
 /* ======================= FORM MODAL (add/edit aluno) ======================= */
@@ -1088,6 +1286,44 @@ function closeModal(){ modalBg.classList.remove('open'); modalBody.innerHTML='';
 modalBg.addEventListener('click', (e)=>{ if(e.target===modalBg) closeModal(); });
 
 /* ======================= REMARCAÇÃO PONTUAL (exceção por data) ======================= */
+window.openLembrete = function(alunoId, dataStr, horario){
+  const a = alunos.find(x=>x.id===alunoId);
+  if(!a) return;
+  modalBody.innerHTML = `
+    <div class="modal-head"><h2>Lembrete • ${a.nome}</h2><button onclick="closeModal()">✕</button></div>
+    <div class="field"><label>Mensagem (edição livre — tokens: {nome}, {data}, {horario}, {endereco})</label>
+      <textarea id="lem_msg" rows="5" style="width:100%; background:var(--surface-2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font-family:inherit; font-size:14px; resize:vertical;">${templateLembrete()}</textarea></div>
+    <div class="field-row" style="gap:8px;">
+      ${a.telefone?`<a class="btn-lime" style="flex:1; text-align:center; text-decoration:none; padding:12px; border-radius:10px;" id="lem_wa" target="_blank" rel="noopener" href="${waLink(a.telefone, msgLembrete(a,dataStr,horario))}">💬 WhatsApp</a>`:''}
+      ${a.email?`<a class="btn-ghost" style="flex:1; text-align:center; text-decoration:none; padding:12px;" id="lem_mail" target="_blank" rel="noopener" href="mailto:${a.email}?subject=${encodeURIComponent('Lembrete de aula')}">✉️ E-mail</a>`:''}
+    </div>
+    ${(!a.telefone && !a.email)?'<div class="aluno-meta" style="margin-bottom:8px;">Este aluno não tem telefone nem e-mail cadastrados — use “Copiar mensagem”.</div>':''}
+    <button type="button" class="btn-ghost" style="width:100%; padding:12px;" id="lem_copy">📋 Copiar mensagem</button>
+    <div id="lem_status" class="aluno-meta" style="margin-top:10px;"></div>`;
+  modalBg.classList.add('open');
+  const ta = document.getElementById('lem_msg');
+  const atualizarLinks = ()=>{
+    const msg = ta.value;
+    const wa = document.getElementById('lem_wa');
+    const mail = document.getElementById('lem_mail');
+    if(wa) wa.href = waLink(a.telefone, msg);
+    if(mail) mail.href = `mailto:${a.email}?subject=${encodeURIComponent('Lembrete de aula')}&body=${encodeURIComponent(msg)}`;
+  };
+  ta.addEventListener('input', ()=>{ atualizarLinks(); try{ localStorage.setItem(LEMBRETE_TEMPLATE_KEY, ta.value); }catch(e){} });
+  const marcar = rotulo=>{ marcarLembreteEnviado(alunoId, dataStr); document.getElementById('lem_status').textContent = rotulo; };
+  const waBtn = document.getElementById('lem_wa');
+  if(waBtn) waBtn.addEventListener('click', ()=>marcar('Abrindo o WhatsApp… lembrete marcado como enviado ✓'));
+  const mailBtn = document.getElementById('lem_mail');
+  if(mailBtn) mailBtn.addEventListener('click', ()=>marcar('Abrindo o e-mail… lembrete marcado como enviado ✓'));
+  document.getElementById('lem_copy').addEventListener('click', async ()=>{
+    try{
+      if(navigator.clipboard) await navigator.clipboard.writeText(ta.value);
+      else{ const t=document.createElement('textarea'); t.value=ta.value; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+      marcar('Mensagem copiada ✓ — cole no app que quiser.');
+    }catch(err){ document.getElementById('lem_status').textContent = 'Não consegui copiar automaticamente — selecione o texto e copie manualmente.'; }
+  });
+};
+
 window.openRemarcar = function(alunoId, dataStr){
   const aluno = alunos.find(a=>a.id===alunoId);
   if(!aluno) return;
@@ -1237,6 +1473,10 @@ window.openForm = function(id){
     <div class="aulas-list" id="aulasList"></div>
     <button type="button" class="btn-add-aula" id="addAulaBtn">+ Adicionar outro dia</button>
 
+    <div class="field"><label>WhatsApp (com DDD, só números — opcional)</label>
+      <input id="f_telefone" type="tel" inputmode="numeric" value="${aluno?.telefone||''}" placeholder="11 91234-5678 → 11912345678"></div>
+    <div class="field"><label>E-mail (opcional, para lembretes)</label>
+      <input id="f_email" type="email" value="${aluno?.email||''}" placeholder="aluno@email.com"></div>
     <div class="field-row">
       <div class="field"><label>Valor mensal (R$)</label><input id="f_valor" type="number" value="${aluno?.valor||''}"></div>
       <div class="field"><label>Dia do vencimento (1–28)</label><input id="f_vencimento" type="number" min="1" max="28" value="${aluno?.diaVencimento||10}"></div>
@@ -1259,6 +1499,8 @@ window.openForm = function(id){
       id: aluno?.id || null,
       nome: document.getElementById('f_nome').value.trim(),
       endereco: document.getElementById('f_endereco').value.trim(),
+      telefone: document.getElementById('f_telefone').value.replace(/\D/g,''),
+      email: document.getElementById('f_email').value.trim(),
       aulas: formAulas.map(a=>({dia:Number(a.dia), horario:a.horario, duracaoMin:Number(a.duracaoMin)||60})),
       valor: document.getElementById('f_valor').value,
       diaVencimento: document.getElementById('f_vencimento').value,
@@ -1313,5 +1555,6 @@ document.getElementById('fabBtn').addEventListener('click', ()=>openForm(null));
 /* ======================= INIT ======================= */
 loadAlunos();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
