@@ -241,6 +241,7 @@ let alunos = []; // {id, nome, endereco, lat, lng, aulas:[{dia(0-6), horario('HH
 let excecoes = []; // alterações pontuais: {id, alunoId, data:'YYYY-MM-DD', novoHorario:'HH:MM'|null, cancelada:bool, motivo}
 let realizadas = []; // aulas marcadas como dadas: {id, alunoId, data:'YYYY-MM-DD', nota:'observações/progresso'}
 let currentTab = 'agenda';
+let semanaOffset = 0; // semanas a partir da semana atual (aba Semana): -1 = semana passada, +1 = próxima
 let trackDayOffset = 0; // 0 = hoje — controla a data exibida tanto na trilha quanto na lista da Agenda
 let reportOffset = 0; // 0 = mês atual — navegação do relatório mensal
 let lembretes = {}; // {"alunoId|AAAA-MM-DD": timestamp} — lembretes de aula já enviados (só localStorage)
@@ -885,17 +886,33 @@ function render(){
 
   if(currentTab==='semana'){
     heading.innerHTML = 'Semana<span>.</span>';
-    const agendaDate = getAgendaDate();
-    const diaSemanaAtual = agendaDate.getDay();
-    const sunday = new Date(agendaDate); sunday.setDate(agendaDate.getDate() - diaSemanaAtual);
     const hojeZero = new Date(); hojeZero.setHours(0,0,0,0);
-    const hojeIdx = diaSemanaAtual;
-    let html = '';
+    const sunday = new Date(hojeZero); sunday.setDate(hojeZero.getDate() - hojeZero.getDay() + semanaOffset*7);
+    const saturday = new Date(sunday); saturday.setDate(sunday.getDate()+6);
+    const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const rotuloRange = sunday.getMonth()===saturday.getMonth()
+      ? `${sunday.getDate()} – ${saturday.getDate()} ${MES[saturday.getMonth()]}`
+      : `${sunday.getDate()} ${MES[sunday.getMonth()]} – ${saturday.getDate()} ${MES[saturday.getMonth()]}`;
+    const rotuloSub = semanaOffset===0 ? 'Esta semana'
+      : semanaOffset===1 ? 'Próxima semana'
+      : semanaOffset===-1 ? 'Semana passada'
+      : (sunday.getMonth()===saturday.getMonth()
+          ? sunday.toLocaleDateString('pt-BR',{month:'long', year:'numeric'})
+          : `${sunday.toLocaleDateString('pt-BR',{month:'long'})} / ${saturday.toLocaleDateString('pt-BR',{month:'long', year:'numeric'})}`);
+    let html = `<div class="rep-head">
+        <div><div class="mes">${rotuloRange}</div><div class="aluno-meta" style="margin-top:2px;">${rotuloSub}</div></div>
+        <div class="nav">
+          <button type="button" id="wkPrev" title="Semana anterior">←</button>
+          <button type="button" id="wkHoje" title="Voltar para esta semana" ${semanaOffset===0?'disabled':''}>Hoje</button>
+          <button type="button" id="wkNext" title="Próxima semana">→</button>
+        </div>
+      </div>`;
     DIAS.forEach((d, di)=>{
       const dt = new Date(sunday); dt.setDate(sunday.getDate()+di);
       const offset = Math.round((dt - hojeZero) / 86400000);
       const dstr = dataISO(dt);
       const passado = dt < hojeZero;
+      const ehHoje = dt.getTime()===hojeZero.getTime();
       const lista = sessoesDoDia(dt);
       const ativas = lista.filter(s=>!s.cancelada && !s.movida);
       const dadas = ativas.filter(s=>isRealizada(s.aluno.id, dstr)).length;
@@ -912,15 +929,18 @@ function render(){
           </div>`;
         }).join('');
       }
-      html += `<div class="card wk-card ${di===hojeIdx?'wk-hoje':''} ${passado?'wk-passado':''}" data-offset="${offset}">
+      html += `<div class="card wk-card ${ehHoje?'wk-hoje':''} ${passado?'wk-passado':''}" data-offset="${offset}">
         <div class="row" style="margin-bottom:8px;">
-          <div class="aluno-nome" style="font-size:15px;">${d}${di===hojeIdx?' <span style="font-size:11px; color:var(--lime);">• hoje</span>':''}</div>
+          <div class="aluno-nome" style="font-size:15px;">${d} <span style="font-size:11px; color:var(--muted); font-weight:500;">${dt.getDate()}/${String(dt.getMonth()+1).padStart(2,'0')}</span>${ehHoje?' <span style="font-size:11px; color:var(--lime);">• hoje</span>':''}</div>
           ${ativas.length?`<span class="badge ${dadas===ativas.length?'ok':'warn'}">${dadas}/${ativas.length}</span>`:''}
         </div>
         ${conteudo}
       </div>`;
     });
     main.innerHTML = html;
+    document.getElementById('wkPrev').addEventListener('click', ()=>{ semanaOffset--; render(); });
+    document.getElementById('wkNext').addEventListener('click', ()=>{ semanaOffset++; render(); });
+    document.getElementById('wkHoje').addEventListener('click', ()=>{ semanaOffset=0; render(); });
     main.querySelectorAll('.wk-card').forEach(card=>{
       card.style.cursor = 'pointer';
       card.addEventListener('click', ()=>{ trackDayOffset = Number(card.dataset.offset); switchTab('agenda'); });
@@ -1269,6 +1289,9 @@ window.handleDesfazerPago = async (id, btn)=>{
 
 /* ======================= TABS NAV ======================= */
 function switchTab(tab){
+  if(tab==='semana' && currentTab!=='semana'){
+    semanaOffset = Math.floor((trackDayOffset + new Date().getDay())/7);
+  }
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
   currentTab = tab;
   render();
@@ -1277,6 +1300,25 @@ function switchTab(tab){
 document.querySelectorAll('.tab-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>switchTab(btn.dataset.tab));
 });
+
+// Deslizar para o lado na aba Semana: esquerda = próxima semana, direita = semana anterior
+(function(){
+  const area = document.getElementById('mainArea');
+  let x0=null, y0=null;
+  area.addEventListener('touchstart', e=>{
+    if(currentTab!=='semana' || e.touches.length!==1){ x0=null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, {passive:true});
+  area.addEventListener('touchend', e=>{
+    if(x0===null || currentTab!=='semana') return;
+    const dx = e.changedTouches[0].clientX - x0;
+    const dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if(Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy)*1.5) return;
+    semanaOffset += dx < 0 ? 1 : -1;
+    render();
+  }, {passive:true});
+})();
 
 /* ======================= FORM MODAL (add/edit aluno) ======================= */
 const modalBg = document.getElementById('modalBg');
